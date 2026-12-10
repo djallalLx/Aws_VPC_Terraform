@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: atelier
+      POSTGRES_USER: atelier_local
+      POSTGRES_PASSWORD: local-demo-only
+    volumes:
+      - tasks:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atelier_local -d atelier"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./app
+    environment:
+      DB_HOST: db
+      POSTGRES_USER: atelier_local
+      POSTGRES_PASSWORD: local-demo-only
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1/api/status')"]
+      interval: 4s
+      timeout: 6s
+      retries: 20
+  web:
+    image: nginx:stable-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./app/index.html:/usr/share/nginx/html/index.html:ro
+      - ./app/nginx.conf:/tmp/atelier.conf:ro
+    command: ["/bin/sh", "-ec", "sed 's/BACKEND_HOST/api/g;s/169.254.169.253/127.0.0.11/g' /tmp/atelier.conf > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/status"]
+      interval: 4s
+      timeout: 6s
+      retries: 20
+volumes:
+  tasks:

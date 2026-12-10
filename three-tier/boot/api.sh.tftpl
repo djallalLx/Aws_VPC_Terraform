@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+dnf install -y python3.11 python3.11-pip
+install -d /opt/atelier
+cd /opt/atelier
+echo '${code}' | base64 -d > api.py
+echo '${requirements}' | base64 -d > requirements.txt
+python3.11 -m venv env
+env/bin/pip install --retries 5 -r requirements.txt
+curl -fsSL --retry 5 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o ca.pem
+cat >/etc/systemd/system/atelier.service <<'UNIT'
+[Unit]
+After=network-online.target
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/atelier
+Environment=AWS_DEFAULT_REGION=${region}
+Environment=DB_HOST=${host}
+Environment=DB_SECRET=${secret}
+Environment=PGSSLROOTCERT=/opt/atelier/ca.pem
+Environment=PGSSLMODE=verify-full
+ExecStart=/opt/atelier/env/bin/uvicorn api:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now atelier

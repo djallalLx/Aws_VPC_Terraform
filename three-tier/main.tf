@@ -37,7 +37,7 @@ variable "alarm_email" {
 }
 locals {
   ha   = var.profile_name == "ha"
-  name = "atelier-${var.profile_name}"
+  name = "stock-${var.profile_name}"
   tls  = var.certificate_arn != null
   size = local.ha ? 2 : 1
 }

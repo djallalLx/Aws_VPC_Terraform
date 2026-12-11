@@ -49,7 +49,7 @@ resource "aws_db_instance" "db" {
   identifier                  = local.name
   engine                      = "postgres"
   engine_version              = "16"
-  instance_class              = local.ha ? "db.t4g.small" : "db.t4g.micro"
+  instance_class              = local.prod ? "db.t4g.small" : "db.t4g.micro"
   allocated_storage           = 20
   storage_type                = "gp3"
   storage_encrypted           = true
@@ -59,11 +59,11 @@ resource "aws_db_instance" "db" {
   db_subnet_group_name        = aws_db_subnet_group.db.name
   vpc_security_group_ids      = [aws_security_group.tier["db"].id]
   publicly_accessible         = false
-  multi_az                    = local.ha
-  backup_retention_period     = local.ha ? 7 : 1
-  deletion_protection         = local.ha
-  skip_final_snapshot         = !local.ha
-  final_snapshot_identifier   = local.ha ? "${local.name}-final" : null
+  multi_az                    = local.prod
+  backup_retention_period     = local.prod ? 7 : 1
+  deletion_protection         = local.prod
+  skip_final_snapshot         = !local.prod
+  final_snapshot_identifier   = local.prod ? "${local.name}-final" : null
 }
 resource "aws_iam_role" "node" {
   for_each           = toset(["web", "api"])

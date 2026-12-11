@@ -48,8 +48,8 @@ resource "aws_lb_listener" "service" {
   }
   lifecycle {
     precondition {
-      condition     = each.key != "web" || !local.ha || local.tls
-      error_message = "Le profil ha exige un certificat ACM régional."
+      condition     = each.key != "web" || !local.prod || local.tls
+      error_message = "Le profil prod exige un certificat ACM régional."
     }
   }
 }
@@ -85,7 +85,7 @@ resource "aws_autoscaling_group" "pool" {
   for_each                  = local.pools
   name_prefix               = "${local.name}-${each.key}-"
   min_size                  = local.size
-  max_size                  = local.ha ? 6 : 2
+  max_size                  = local.prod ? 6 : 2
   vpc_zone_identifier       = local.ids.compute
   target_group_arns         = [aws_lb_target_group.pool[each.key].arn]
   health_check_type         = "ELB"

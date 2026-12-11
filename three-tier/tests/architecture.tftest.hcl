@@ -13,7 +13,7 @@ run "dev" {
   command = plan
   assert {
     condition     = length(aws_subnet.net) == 6 && length(aws_nat_gateway.out) == 1
-    error_message = "Le profil demo exige six sous-réseaux et une NAT."
+    error_message = "Le profil dev exige six sous-réseaux et une NAT."
   }
   assert {
     condition     = !aws_db_instance.db.publicly_accessible && aws_db_instance.db.storage_encrypted && !aws_db_instance.db.multi_az && aws_db_instance.db.manage_master_user_password
@@ -42,7 +42,7 @@ run "reject_public_access" {
   }
   expect_failures = [var.client_cidr]
 }
-run "reject_plaintext_ha" {
+run "reject_plaintext_prod" {
   command = plan
   variables {
     profile_name = "prod"

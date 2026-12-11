@@ -1,78 +1,61 @@
-# Déploiement d’Atelier
+# Déployer le gestionnaire de stock sur AWS
 
-Guide de la configuration `three-tier/`. Ne lance pas un `terraform apply` avant d’avoir examiné le plan, défini un budget AWS et confirmé que ton compte peut créer ces ressources.
+Le dossier décrit une véritable application trois tiers, son API, sa base de données et son infrastructure AWS. Terraform n’a encore rien déployé. Les ressources ci-dessous sont facturées par AWS.
 
-## Démo sans AWS
+## Prérequis
 
-Prérequis : Docker Desktop avec Compose v2 en fonctionnement.
+- Compte AWS avec quotas et droits de création pour VPC, EC2, ALB, RDS, NAT, IAM, SNS et CloudWatch.
+- AWS CLI configuré avec un profil et Terraform 1.9 ou supérieur.
+- Une adresse IPv4 publique fixe pour limiter l’accès réseau. Fournir l’adresse en CIDR `/32`.
+- Pour HTTPS et le profil haute disponibilité, un nom de domaine et un certificat ACM valide dans la région choisie.
 
-Depuis la racine du dépôt :
+La région par défaut est Paris `eu-west-3`. Les fichiers d’exemple utilisent des adresses réservées à la documentation. Elles doivent être remplacées.
+
+## Choisir le profil
+
+`demo` crée six sous-réseaux sur deux zones, deux load balancers, deux groupes Auto Scaling avec une instance chacun, une NAT Gateway et PostgreSQL chiffré en zone unique.
+
+`ha` demande deux instances minimum par couche, une NAT Gateway par zone, une base PostgreSQL Multi-AZ, sept jours de sauvegarde et un certificat HTTPS.
+
+Les deux profils ont des coûts même si personne n’utilise le site. Une NAT Gateway, un ALB et RDS sont généralement les principaux coûts fixes. Vérifie le calculateur AWS dans ta région et crée une alerte de budget avant de continuer.
+
+## Préparer puis examiner le plan
+
+Depuis `three-tier/`, copie le fichier de profil qui convient et remplace au minimum `client_cidr`. Pour HTTPS, choisis un certificat ACM et un nom d’hôte prévu pour ce certificat.
 
 ```sh
-cd three-tier
-docker compose up --build --wait --wait-timeout 180
-python tests/smoke.py
-```
-
-Ouvre http://127.0.0.1:8080. Les données persistent dans le volume local `three-tier_tasks`. `docker compose down` arrête les conteneurs et conserve le volume. `docker compose down -v` efface les tâches locales.
-
-## Vérification Terraform sans AWS
-
-La configuration requiert Terraform 1.9 ou supérieur. La région par défaut est Paris (`eu-west-3`).
-
-```sh
-cd three-tier
-terraform init -backend=false
+terraform init
 terraform fmt -check -recursive
 terraform validate
 terraform test
+terraform plan -var-file=demo.tfvars -out=site.plan
+terraform show site.plan
 ```
 
-Ces tests emploient des fournisseurs simulés. Ils ne créent aucune ressource AWS et ne remplacent pas une validation des quotas et des prix de ta région.
+Le plan simulé de `terraform test` ne contacte pas AWS. Le plan réel affiche les créations et coûts associés. Vérifie-le avant toute création.
 
-## Profil AWS de démonstration
-
-Le profil `demo` répartit six sous-réseaux sur deux zones. Il crée un ALB public, un ALB interne, un NAT partagé, deux groupes Auto Scaling à une instance chacun et une base RDS PostgreSQL chiffrée dans une seule zone. La base ne reçoit pas de trafic Internet. Un seul accès NAT réduit le coût, mais crée un point de panne et une dépendance entre zones.
-
-Depuis un shell Linux/macOS, remplace le CIDR d’exemple par **ton adresse IP publique avec `/32`**. Les exemples `192.0.2.10/32` sont réservés à la documentation et ne permettront pas ta connexion.
+Après vérification explicite et connexion AWS :
 
 ```sh
-cd three-tier
-cp demo.tfvars.example demo.tfvars
-# Éditer client_cidr dans demo.tfvars
-terraform init
-terraform plan -var-file=demo.tfvars -out=demo.plan
-terraform show demo.plan
-# Après vérification explicite du plan :
-terraform apply demo.plan
+terraform apply site.plan
 terraform output -raw alb_dns
 ```
 
-L’URL produite utilise HTTP si aucun ARN ACM n’est fourni. Pour TLS dans le profil `demo`, ajoute un certificat ACM dans `eu-west-3` et définis `certificate_arn`.
+Le DNS renvoyé correspond au load balancer public. L’application initialise son schéma PostgreSQL au démarrage. Pour le profil `ha`, utilise `ha.tfvars` et un certificat ACM dans la même région.
 
-## Profil haute disponibilité
+Pour recevoir les alarmes de capacité par courriel, renseigne `alarm_email` et confirme l’abonnement SNS reçu.
 
-Le profil `ha` exige un certificat ACM dans la même région. Il crée deux NAT Gateway, un minimum de deux nœuds par couche, une RDS Multi-AZ, sept jours de sauvegarde et la protection contre suppression de la base.
+## Sécurité et limites à connaître
 
-```sh
-cp ha.tfvars.example ha.tfvars
-# Remplacer l’adresse IP, le compte AWS et l’ARN ACM
-terraform plan -var-file=ha.tfvars -out=ha.plan
-terraform show ha.plan
-terraform apply ha.plan
-```
+Les instances n’ont pas d’adresse publique. Systems Manager fournit l’administration. RDS n’accepte des connexions que du groupe API et le disque est chiffré. Le rôle API lit uniquement le secret RDS géré par AWS.
 
-Les NAT Gateway, ALB et RDS sont payants même lorsque la démonstration ne reçoit aucun trafic. La version `ha` est plus coûteuse. Vérifie les tarifs actuels AWS et configure une alerte de budget avant le déploiement.
+L’accès web est restreint au CIDR fourni. L’application ne possède pas encore de comptes utilisateurs ni de rôles applicatifs. Pour une utilisation multiutilisateur sur Internet, il faut ajouter l’authentification Cognito et un nom de domaine HTTPS avant de l’ouvrir à un public plus large.
 
-## Session Manager et alertes
+Le déploiement des paquets et l’accès à Secrets Manager exigent une sortie Internet HTTPS via NAT. Vérifie les cibles ALB et les journaux de démarrage si l’état de santé ne devient pas « healthy ».
 
-Les instances n’ont pas d’adresse publique. Les rôles IAM donnent accès à Systems Manager et à la seule valeur du secret maître RDS. Le backend se connecte à PostgreSQL avec TLS et `verify-full`. Les instances installent leurs paquets au premier démarrage via NAT. Vérifie l’état des cibles ALB et CloudWatch après environ dix minutes.
+## Arrêter et détruire
 
-Renseigne `alarm_email` dans le fichier tfvars pour recevoir les alarmes de capacité. Confirme l’abonnement SNS depuis la boîte mail. Les alarmes portent sur le nombre de cibles saines.
-
-## Nettoyage AWS
-
-Le déploiement d’une infrastructure AWS est une action payante. Après la démo, examine le plan de destruction, puis détruis le profil qui a été appliqué :
+Examiner les ressources avant destruction :
 
 ```sh
 terraform plan -destroy -var-file=demo.tfvars -out=destroy.plan
@@ -80,8 +63,8 @@ terraform show destroy.plan
 terraform apply destroy.plan
 ```
 
-Pour le profil `ha`, utilise `ha.tfvars`. La protection contre suppression de RDS doit être désactivée explicitement avant la destruction. La base de production exige aussi un instantané final. Conserve cet instantané ou supprime-le manuellement après confirmation de sa nécessité. Terraform ne supprime pas l’état local.
+Pour `ha`, utilise `ha.tfvars`. La protection contre suppression de la base doit être désactivée explicitement et une décision doit être prise pour l’instantané final. Sauvegarde les données avant toute destruction. L’état local Terraform contient des informations d’infrastructure et ne doit pas être publié.
 
-## État Terraform
+## Vérification automatisée
 
-L’état local contient des identifiants de ressources et des métadonnées sensibles. Le fichier est exclu de Git. Pour un travail partagé, configure un backend distant chiffré et verrouillé avant d’importer ou de créer des ressources. Le dossier `three-tier/` a son état propre et n’est pas automatiquement lié à l’infrastructure historique à la racine.
+Le workflow GitHub Actions valide Terraform et démarre un PostgreSQL temporaire pour le test HTTP du parcours de stock. Il n’effectue aucune création AWS.

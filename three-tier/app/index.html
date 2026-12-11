@@ -1,86 +1,62 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier · Tableau d’équipe</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#182f36;font:16px/1.5 system-ui,sans-serif}
-header{background:#122c35;color:white}header>div,main{max-width:950px;margin:auto;padding:0 24px}
-header>div,.row,li,form,nav{display:flex;align-items:center;gap:12px}header>div{height:68px;justify-content:space-between}
-.brand{font-size:21px;font-weight:750;letter-spacing:-.7px}.brand b{color:#a7e9bc;margin-right:8px}
-#status{font-size:13px;color:#e3e9ee}#status.ok{color:#b3f1c7}
-main{padding-top:48px;padding-bottom:50px}h1{font-size:clamp(32px,6vw,50px);letter-spacing:-2px;line-height:1.12;margin:8px 0 15px}
-.eyebrow{font-size:12px;font-weight:750;letter-spacing:2px;color:#226754}
-.hero{display:grid;grid-template-columns:1fr minmax(200px,32%);gap:24px;align-items:center;margin-bottom:32px}
-p{margin:0;color:#53656a}.meter{border-left:1px solid #cbd6d1;padding-left:28px}
-#percent{font-size:32px;font-weight:720}progress{width:100%;height:13px;accent-color:#157653}
-section{background:white;border:1px solid #dce2dd;border-radius:16px;box-shadow:0 6px 24px #0f292907;overflow:hidden}
-button,input{font:inherit}button{cursor:pointer;border:0;border-radius:8px;background:#edf2ef;padding:9px 14px;color:#193e37;font-weight:600}
-button:hover{filter:brightness(.94)}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #2086b2;outline-offset:2px}
-.primary{background:#106a50;color:white}form{padding:22px;border-bottom:1px solid #e1e6e2}
-input[type=text]{min-width:0;flex:1;padding:11px 12px;border:1px solid #b6c6bf;border-radius:8px}
-nav{padding:14px 22px;gap:5px;flex-wrap:wrap}nav button{background:transparent;font-size:14px}
-nav [aria-pressed=true]{background:#e2f2e9;color:#07543d}
-ul{list-style:none;padding:0;margin:0}li{padding:17px 22px;border-top:1px solid #e1e6e2}
-li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;color:#62756e}
-li button{font-size:13px;padding:7px 10px}.remove{color:#94372e;background:#fff2ef}
-input[type=checkbox]{accent-color:#106a50;width:21px;height:21px;cursor:pointer;flex:none}
-#empty{text-align:center;padding:36px 16px}#error{color:#982a22;margin:12px 0}
-footer{margin-top:22px;font-size:13px;color:#52666b;overflow-wrap:anywhere}
-@media(max-width:620px){main{padding:28px 14px}.hero{grid-template-columns:1fr;gap:16px}.meter{border:0;padding:0}form,li,nav{padding:14px}li{flex-wrap:wrap}li span{min-width:70%}li input[type=text]{min-width:100%}nav button{padding:8px}header>div{padding:0 14px}}
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockPilot · Gestion de stock</title><style>
+:root{color-scheme:light;--ink:#172b3a;--muted:#667782;--line:#dde5e8;--green:#136b50;--pale:#eaf4ef;--red:#a03e35;--amber:#9b6112}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#102a38;color:#fff}header>div,main{max-width:1180px;margin:auto;padding:0 24px}header>div{height:68px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:750}.brand b{color:#69d4a0;margin-right:10px}#status{color:#cad9df;font-size:13px}.ok{color:#9fe2b9!important}
+main{padding-top:38px;padding-bottom:60px}.top{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+h1{font-size:34px;letter-spacing:-1.3px;margin:2px 0}.eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:750;color:var(--green)}p{color:var(--muted);margin:7px 0 0}
+.actions,form,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 13px;color:var(--ink);font-weight:620;cursor:pointer}
+button:hover{background:#f1f5f4}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:wait}.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#0e5841}
+input,select{border:1px solid #cbd6da;border-radius:8px;background:white;padding:10px 11px;min-width:0}input:focus,select:focus,button:focus-visible{outline:3px solid #70bba0;outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:25px 0}
+.card,section{background:white;border:1px solid var(--line);border-radius:12px}.card{padding:17px 19px}.card span{display:block;color:var(--muted);font-size:13px}.card strong{display:block;font-size:25px;margin-top:3px}.warn{color:var(--amber)}
+section{overflow:hidden}.filters{padding:15px;border-bottom:1px solid var(--line)}#search{flex:1;min-width:210px}.filters label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:13px 15px;border-bottom:1px solid #edf0f1;vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#fafbfb}
+td:first-child{font-weight:680}.sku{font:12px ui-monospace,monospace;color:var(--muted)}.qty{font-weight:750}.low{color:var(--red)}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.row-actions button{font-size:12px;padding:6px 9px}.remove{color:var(--red)}
+#empty{text-align:center;padding:35px;color:var(--muted)}#error{min-height:24px;color:var(--red);font-weight:550}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(520px,calc(100% - 24px));box-shadow:0 20px 70px #112c3840}dialog::backdrop{background:#10253288}
+.modal{padding:22px}.modal h2{margin:0 0 15px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fields label{font-size:13px;color:var(--muted)}.fields input{display:block;width:100%;margin-top:5px}.modal footer{display:flex;justify-content:end;gap:8px;margin-top:20px}
+#history{max-height:300px;overflow:auto}#history table{font-size:13px}
+@media(max-width:760px){header>div,main{padding-left:15px;padding-right:15px}.cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:span 2}table{min-width:700px}.tablewrap{overflow:auto}.fields{grid-template-columns:1fr}}
 </style></head>
-<body><header><div><span class="brand"><b aria-hidden="true">◈</b>Atelier</span><span id="status" role="status">Connexion…</span></div></header>
-<main><div class="hero"><div><div class="eyebrow">ESPACE PARTAGÉ</div><h1>Tâches de l’équipe</h1><p>Ajoutez une tâche et cochez-la une fois terminée.</p></div>
-<div class="meter"><div id="percent">—</div><progress id="bar" max="100" value="0" aria-label="Progression"></progress><p id="count" aria-live="polite"></p></div></div>
-<section aria-label="Tableau des tâches"><form id="add"><input type="text" id="title" maxlength="140" required placeholder="Nouvelle tâche…" aria-label="Nouvelle tâche"><button class="primary">Ajouter</button></form>
-<nav aria-label="Filtrer les tâches"><button data-filter="all" aria-pressed="true">Toutes</button><button data-filter="open" aria-pressed="false">À faire</button><button data-filter="done" aria-pressed="false">Terminées</button></nav>
-<ul id="list"></ul><p id="empty">Chargement…</p></section>
-<p id="error" role="alert"></p><button id="refresh">Actualiser</button>
-<footer>Instance API · <code id="instance">—</code></footer></main>
+<body><header><div><span class="brand"><b>▦</b>StockPilot</span><span id="status" role="status">Connexion…</span></div></header>
+<main><div class="top"><div><div class="eyebrow">GESTION DES OPÉRATIONS</div><h1>Inventaire</h1><p>Suivez vos articles et contrôlez les mouvements de stock.</p></div><div class="actions"><button id="refresh">Actualiser</button><button class="primary" id="new">+ Nouvel article</button></div></div>
+<div class="cards"><div class="card"><span>Références actives</span><strong id="total">—</strong></div><div class="card"><span>Unités en stock</span><strong id="units">—</strong></div><div class="card"><span>Alertes de réapprovisionnement</span><strong id="alerts">—</strong></div></div>
+<section><div class="filters"><input id="search" placeholder="Rechercher par nom ou référence" aria-label="Rechercher"><label><input id="low" type="checkbox"> À réapprovisionner</label><select id="category" aria-label="Catégorie"><option value="">Toutes les catégories</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Article</th><th>Catégorie</th><th>Quantité</th><th>Seuil</th><th>Prix unitaire</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty">Chargement…</div></section>
+<p id="error" role="alert"></p><footer>Serveur API · <code id="instance">—</code></footer></main>
+<dialog id="productModal"><form class="modal" id="productForm"><h2 id="modalTitle">Nouvel article</h2><input id="productId" type="hidden"><div class="fields">
+<label>Référence / SKU<input id="sku" required maxlength="40" pattern="[A-Za-z0-9._/-]+" placeholder="ART-001"></label>
+<label>Nom de l’article<input id="name" required maxlength="140"></label>
+<label>Catégorie<input id="cat" required maxlength="80" value="Général"></label>
+<label>Quantité initiale<input id="quantity" type="number" min="0" step="1" value="0" required></label>
+<label>Seuil d’alerte<input id="minimum" type="number" min="0" step="1" value="5" required></label>
+<label>Prix unitaire (€)<input id="price" type="number" min="0" step=".01" value="0" required></label></div><footer><button type="button" id="cancel">Annuler</button><button class="primary">Enregistrer</button></footer></form></dialog>
+<dialog id="moveModal"><form class="modal" id="moveForm"><h2>Mouvement de stock</h2><input id="moveId" type="hidden"><div class="fields">
+<label>Type<select id="moveType"><option value="1">Entrée</option><option value="-1">Sortie</option></select></label>
+<label>Quantité<input id="moveQty" type="number" min="1" step="1" required></label>
+<label style="grid-column:1/-1">Motif<input id="reason" required maxlength="240" placeholder="Réception, vente, correction…"></label></div><footer><button type="button" id="moveCancel">Annuler</button><button class="primary">Valider le mouvement</button></footer></form></dialog>
+<dialog id="historyModal"><div class="modal"><h2>Historique des mouvements</h2><div id="history"></div><footer><button id="historyClose">Fermer</button></footer></div></dialog>
 <script>
-const $=id=>document.getElementById(id);
-let tasks=[],filter='all',busy=false;
-async function request(path,method='GET',body){
- const res=await fetch('/api/'+path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
- if(!res.ok)throw Error(res.status===404?'Cette tâche a déjà été supprimée. Actualisez le tableau.':'Requête impossible ('+res.status+'). Réessayez.');
- return res.status===204?null:res.json();
-}
-function button(label,fn,style=''){
- const el=document.createElement('button');el.textContent=label;el.onclick=fn;el.className=style;return el;
-}
+const $=id=>document.getElementById(id);let products=[],busy=false,timer;
+async function api(path,method='GET',body){let r=await fetch('/api/'+path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});if(!r.ok){let x;try{x=await r.json()}catch{}throw Error(x?.detail||'Erreur serveur ('+r.status+')')}return r.status===204?null:r.json()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n)}
 function render(){
- const n=tasks.filter(t=>t.done).length,p=tasks.length?Math.round(100*n/tasks.length):0;
- $('percent').textContent=p+' %';$('bar').value=p;$('count').textContent=n+' sur '+tasks.length+' terminées';
- const visible=tasks.filter(t=>filter==='all'||t.done===(filter==='done'));
- $('empty').hidden=!!visible.length;$('empty').textContent=tasks.length?'Aucune tâche dans cette vue.':'Ajoutez votre première tâche pour commencer.';
- $('list').replaceChildren();
- for(const t of visible){
-  const li=document.createElement('li'),check=document.createElement('input'),label=document.createElement('span');
-  li.className=t.done?'done':'';label.textContent=t.title;check.type='checkbox';check.checked=t.done;
-  check.setAttribute('aria-label','Terminer ou rouvrir '+t.title);
-  const path='tasks/'+t.id,update=(title,done)=>sync(()=>request(path,'PUT',{title,done}));
-  check.onchange=()=>update(t.title,check.checked);
-  const edit=button('Modifier',()=>{
-   const field=document.createElement('input');field.type='text';field.maxLength=140;field.value=t.title;field.setAttribute('aria-label','Titre de la tâche');
-   const save=()=>{if(field.value.trim())update(field.value.trim(),t.done);else field.focus()};
-   field.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape')render()};
-   li.replaceChildren(field,button('Enregistrer',save,'primary'),button('Annuler',render));field.focus();
-  });
-  li.append(check,label,edit,button('Supprimer',()=>{if(confirm('Supprimer « '+t.title+' » ?'))sync(()=>request(path,'DELETE'))},'remove'));
-  $('list').append(li);
- }
+ let query=$('search').value.toLowerCase(),cat=$('category').value,only=$('low').checked;
+ let list=products.filter(p=>(!query||(p.name+' '+p.sku).toLowerCase().includes(query))&&(!cat||p.category===cat)&&(!only||p.quantity<=p.minimum_quantity));
+ $('total').textContent=products.length;$('units').textContent=products.reduce((a,p)=>a+p.quantity,0);$('alerts').textContent=products.filter(p=>p.quantity<=p.minimum_quantity).length;
+ $('rows').innerHTML=list.map(p=>'<tr><td>'+esc(p.name)+'<br><span class="sku">'+esc(p.sku)+'</span></td><td>'+esc(p.category)+'</td><td class="qty '+(p.quantity<=p.minimum_quantity?'low':'')+'">'+p.quantity+'</td><td>'+p.minimum_quantity+'</td><td>'+money(p.unit_price)+'</td><td><div class="row-actions"><button data-act="move" data-id="'+p.id+'">Stock ±</button><button data-act="history" data-id="'+p.id+'">Historique</button><button data-act="edit" data-id="'+p.id+'">Modifier</button><button class="remove" data-act="delete" data-id="'+p.id+'">Supprimer</button></div></td></tr>').join('');
+ $('empty').hidden=!!list.length;$('empty').textContent=products.length?'Aucun article dans cette vue.':'Votre inventaire est vide. Ajoutez un article pour commencer.';
+ let cats=[...new Set(products.map(p=>p.category))].sort();let old=$('category').value;$('category').innerHTML='<option value="">Toutes les catégories</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');$('category').value=cats.includes(old)?old:'';
 }
-async function sync(action){
- if(busy)return;busy=true;$('error').textContent='';
- document.querySelectorAll('button,input').forEach(el=>el.disabled=true);
- try{
-  if(action)await action();
-  const [info,rows]=await Promise.all([request('status'),request('tasks')]);
-  tasks=rows;$('instance').textContent=info.instance;$('status').textContent='● Base connectée';$('status').className='ok';
- }catch(e){$('error').textContent=e.message+' Les données affichées peuvent être anciennes.';$('status').textContent='Actualisation requise';$('status').className='';$('instance').textContent='—'}
- finally{busy=false;render();document.querySelectorAll('button,input').forEach(el=>el.disabled=false)}
-}
-$('add').onsubmit=e=>{e.preventDefault();const title=$('title').value.trim();if(title)sync(async()=>{await request('tasks','POST',{title});$('title').value=''})};
-document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{filter=el.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));render()});
-$('refresh').onclick=()=>sync();sync();
+async function load(){if(busy)return;busy=true;$('error').textContent='';document.querySelectorAll('button,input,select').forEach(x=>x.disabled=true);try{let [status,data]=await Promise.all([api('status'),api('products')]);products=data;$('instance').textContent=status.instance;$('status').textContent='● Base connectée';$('status').className='ok'}catch(e){$('error').textContent=e.message;$('status').textContent='Connexion interrompue';$('instance').textContent='—'}finally{busy=false;render();document.querySelectorAll('button,input,select').forEach(x=>x.disabled=false)}}
+function openProduct(p){$('productForm').reset();$('productId').value=p?.id||'';$('modalTitle').textContent=p?'Modifier l’article':'Nouvel article';if(p){$('sku').value=p.sku;$('name').value=p.name;$('cat').value=p.category;$('quantity').value=p.quantity;$('minimum').value=p.minimum_quantity;$('price').value=p.unit_price} $('quantity').disabled=!!p;$('productModal').showModal()}
+$('new').onclick=()=>openProduct();$('cancel').onclick=()=>$('productModal').close();$('moveCancel').onclick=()=>$('moveModal').close();$('historyClose').onclick=()=>$('historyModal').close();$('refresh').onclick=load;
+$('productForm').onsubmit=async e=>{e.preventDefault();let id=$('productId').value;let product={sku:$('sku').value.trim(),name:$('name').value.trim(),category:$('cat').value.trim(),quantity:Number($('quantity').value),minimum_quantity:Number($('minimum').value),unit_price:Number($('price').value)};try{await api(id?'products/'+id:'products',id?'PUT':'POST',product);$('productModal').close();await load()}catch(x){$('error').textContent=x.message}};
+$('moveForm').onsubmit=async e=>{e.preventDefault();try{await api('products/'+$('moveId').value+'/movements','POST',{delta:Number($('moveType').value)*Number($('moveQty').value),reason:$('reason').value.trim()});$('moveModal').close();await load()}catch(x){$('error').textContent=x.message}};
+$('rows').onclick=async e=>{let b=e.target.closest('button[data-act]');if(!b)return;let p=products.find(x=>x.id===Number(b.dataset.id));if(b.dataset.act==='edit')return openProduct(p);if(b.dataset.act==='move'){$('moveForm').reset();$('moveId').value=p.id;$('moveModal').showModal();return}if(b.dataset.act==='history'){try{let rows=await api('products/'+p.id+'/movements');$('history').innerHTML=rows.length?'<table><tr><th>Date</th><th>Δ</th><th>Motif</th></tr>'+rows.map(r=>'<tr><td>'+esc(new Date(r.created_at).toLocaleString('fr-FR'))+'</td><td>'+r.delta+'</td><td>'+esc(r.reason)+'</td></tr>').join('')+'</table>':'Aucun mouvement.';$('historyModal').showModal()}catch(x){$('error').textContent=x.message}return}if(b.dataset.act==='delete'&&confirm('Supprimer '+p.name+' ? Les articles avec un historique ne peuvent pas être supprimés.')){try{await api('products/'+p.id,'DELETE');await load()}catch(x){$('error').textContent=x.message}}};
+$('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(render,180)};$('category').onchange=$('low').onchange=render;load();setInterval(load,60000);
 </script></body></html>

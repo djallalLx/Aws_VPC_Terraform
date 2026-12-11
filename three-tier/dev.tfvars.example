@@ -1,0 +1,3 @@
+profile_name = "dev"
+# Remplacer par votre adresse IPv4 publique suivie de /32.
+client_cidr = "192.0.2.10/32"

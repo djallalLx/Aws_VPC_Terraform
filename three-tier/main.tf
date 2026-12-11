@@ -12,9 +12,9 @@ variable "region" {
   default = "eu-west-3"
 }
 variable "profile_name" {
-  default = "demo"
+  default = "dev"
   validation {
-    condition     = contains(["demo", "ha"], var.profile_name)
+    condition     = contains(["dev", "prod"], var.profile_name)
     error_message = "Choisir demo ou ha."
   }
 }
@@ -36,10 +36,10 @@ variable "alarm_email" {
   default = null
 }
 locals {
-  ha   = var.profile_name == "ha"
+  ha   = var.profile_name == "prod"
   name = "stock-${var.profile_name}"
   tls  = var.certificate_arn != null
-  size = local.ha ? 2 : 1
+  size = local.prod ? 2 : 1
 }
 provider "aws" {
   region = var.region

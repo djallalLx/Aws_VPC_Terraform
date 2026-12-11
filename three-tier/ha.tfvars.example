@@ -1,4 +1,0 @@
-profile_name = "ha"
-client_cidr = "192.0.2.10/32"
-certificate_arn = "arn:aws:acm:eu-west-3:123456789012:certificate/12345678-1234-1234-1234-123456789012"
-# alarm_email = "ops@example.org"

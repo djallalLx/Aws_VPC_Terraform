@@ -2,13 +2,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: atelier
-      POSTGRES_USER: atelier_local
-      POSTGRES_PASSWORD: local-demo-only
+      POSTGRES_DB: stock
+      POSTGRES_USER: stock_local
+      POSTGRES_PASSWORD: dev-only-change-before-sharing
     volumes:
       - tasks:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U atelier_local -d atelier"]
+      test: ["CMD-SHELL", "pg_isready -U stock_local -d stock"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -16,8 +16,8 @@ services:
     build: ./app
     environment:
       DB_HOST: db
-      POSTGRES_USER: atelier_local
-      POSTGRES_PASSWORD: local-demo-only
+      POSTGRES_USER: stock_local
+      POSTGRES_PASSWORD: dev-only-change-before-sharing
     depends_on:
       db:
         condition: service_healthy
@@ -32,8 +32,8 @@ services:
       - "127.0.0.1:8080:80"
     volumes:
       - ./app/index.html:/usr/share/nginx/html/index.html:ro
-      - ./app/nginx.conf:/tmp/atelier.conf:ro
-    command: ["/bin/sh", "-ec", "sed 's/BACKEND_HOST/api/g;s/169.254.169.253/127.0.0.11/g' /tmp/atelier.conf > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"]
+      - ./app/nginx.conf:/tmp/stock.conf:ro
+    command: ["/bin/sh", "-ec", "sed 's/BACKEND_HOST/api/g;s/169.254.169.253/127.0.0.11/g' /tmp/stock.conf > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"]
     depends_on:
       api:
         condition: service_healthy

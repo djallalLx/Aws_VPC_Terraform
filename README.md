@@ -1,43 +1,27 @@
-# Atelier · Application trois tiers sur AWS
+# Gestion de stock · application AWS trois tiers
 
-Atelier est un tableau de tâches partagé. Nginx sert l’interface et transmet les requêtes à une API FastAPI. PostgreSQL conserve les tâches. Le nom de l’instance API affiché en bas de page permet d’observer la répartition des requêtes.
+Application de gestion des articles, des quantités et de l’historique des mouvements. Nginx sert l’interface, FastAPI fournit l’API métier et PostgreSQL enregistre les données.
 
-**Le nouveau projet se trouve dans [three-tier](three-tier/).** La configuration Terraform à la racine correspond au prototype VPC historique. Les deux configurations utilisent des états distincts. Le nouveau projet réutilise [le module VPC](modules/vpc/).
+La configuration Terraform se trouve dans [three-tier](three-tier/). Elle réutilise le module VPC existant. L’état Terraform de cette application est distinct du prototype historique à la racine du dépôt.
 
-## Démonstration locale
+## Fonctions
 
-Avec Docker Compose v2, depuis la racine du dépôt, lance les commandes suivantes.
-
-```sh
-cd three-tier
-docker compose up --build --wait
-python tests/smoke.py
-```
-
-Ouvre [Atelier sur localhost](http://127.0.0.1:8080). Crée une tâche, coche-la, puis recharge la page. Pour arrêter les services en conservant les données, utilise `docker compose down`.
+- Articles avec référence SKU, nom, catégorie, prix et seuil d’alerte.
+- Recherche et filtre du stock bas.
+- Entrées et sorties avec motif, historique des mouvements.
+- Protection contre les sorties supérieures au stock, les références dupliquées et la suppression d’articles ayant un historique.
+- Interface Nginx, API FastAPI et base PostgreSQL.
 
 ## Architecture AWS
 
-```mermaid
-flowchart TD
-    Client[Client autorisé] --> Edge[ALB public]
-    Edge --> Web[Nginx · groupe Auto Scaling privé]
-    Web --> Internal[ALB interne]
-    Internal --> API[FastAPI · groupe Auto Scaling privé]
-    API --> DB[(RDS PostgreSQL isolé)]
-    API --> Secret[Secrets Manager]
-    Web --> NAT[NAT · sorties HTTPS]
-    API --> NAT
-```
+Le client se connecte au load balancer public. Celui-ci transmet les requêtes à Nginx dans des instances privées. Nginx transmet les appels API au load balancer interne, qui les envoie à FastAPI. L’API écrit dans RDS PostgreSQL, inaccessible depuis Internet.
 
-| Ressource | Démonstration | Haute disponibilité |
-| --- | --- | --- |
-| Zones et sous-réseaux | 2 zones, 6 sous-réseaux | Idem |
-| Instances minimales | 1 web et 1 API | 2 web et 2 API |
-| Passerelles NAT | 1 partagée | 1 par zone |
-| PostgreSQL | Une zone, sauvegardes 1 jour | Multi-AZ, sauvegardes 7 jours |
-| Entrée | HTTP restreint ou HTTPS | HTTPS obligatoire |
+Terraform crée six sous-réseaux sur deux zones, deux load balancers, des groupes Auto Scaling, NAT, règles réseau par couche, une base chiffrée, des rôles IAM, Secrets Manager et des alarmes CloudWatch.
 
-Les deux profils utilisent deux ALB, un stockage chiffré, des rôles IAM, Session Manager et des alarmes CloudWatch. Le profil de démonstration AWS est payant. La démonstration Docker fonctionne sans AWS.
+Les profils `demo` et `ha` contrôlent capacité, Multi-AZ, sauvegardes et NAT. Tous deux créent des ressources AWS payantes. Le profil de travail « demo » est un nom de configuration Terraform, ce n’est pas une application factice.
 
-Voir le [guide de déploiement](three-tier/README.md) pour les prérequis, les tests, les coûts et la suppression.
+## Lancer sur AWS
+
+Consulte le [guide de déploiement et de coûts](three-tier/README.md) avant de lancer `terraform apply`. Il faut un compte AWS, Terraform et un CIDR client restreint. Le profil `ha` exige aussi un certificat ACM régional.
+
+Aucune ressource AWS n’a été créée pour cette version.

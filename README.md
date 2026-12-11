@@ -18,7 +18,7 @@ Le client se connecte au load balancer public. Celui-ci transmet les requêtes �
 
 Terraform crée six sous-réseaux sur deux zones, deux load balancers, des groupes Auto Scaling, NAT, règles réseau par couche, une base chiffrée, des rôles IAM, Secrets Manager et des alarmes CloudWatch.
 
-Les profils `dev` et `prod` contrôlent capacité, Multi-AZ, sauvegardes et NAT. Tous deux créent des ressources AWS payantes. Le profil de travail « demo » est un nom de configuration Terraform, ce n’est pas une application factice.
+Les profils `dev` et `prod` contrôlent capacité, Multi-AZ, sauvegardes et NAT. Tous deux créent des ressources AWS payantes. Le profil `dev` sert aux changements et validations avant le passage en `prod`.
 
 ## Lancer sur AWS
 

@@ -18,10 +18,10 @@ Le client se connecte au load balancer public. Celui-ci transmet les requêtes �
 
 Terraform crée six sous-réseaux sur deux zones, deux load balancers, des groupes Auto Scaling, NAT, règles réseau par couche, une base chiffrée, des rôles IAM, Secrets Manager et des alarmes CloudWatch.
 
-Les profils `demo` et `ha` contrôlent capacité, Multi-AZ, sauvegardes et NAT. Tous deux créent des ressources AWS payantes. Le profil de travail « demo » est un nom de configuration Terraform, ce n’est pas une application factice.
+Les profils `dev` et `prod` contrôlent capacité, Multi-AZ, sauvegardes et NAT. Tous deux créent des ressources AWS payantes. Le profil de travail « demo » est un nom de configuration Terraform, ce n’est pas une application factice.
 
 ## Lancer sur AWS
 
-Consulte le [guide de déploiement et de coûts](three-tier/README.md) avant de lancer `terraform apply`. Il faut un compte AWS, Terraform et un CIDR client restreint. Le profil `ha` exige aussi un certificat ACM régional.
+Consulte le [guide de déploiement et de coûts](three-tier/README.md) avant de lancer `terraform apply`. Il faut un compte AWS, Terraform et un CIDR client restreint. Le profil `prod` exige aussi un certificat ACM régional.
 
 Aucune ressource AWS n’a été créée pour cette version.

@@ -9,7 +9,7 @@ mock_provider "aws" {
 variables {
   client_cidr = "192.0.2.10/32"
 }
-run "demo" {
+run "dev" {
   command = plan
   assert {
     condition     = length(aws_subnet.net) == 6 && length(aws_nat_gateway.out) == 1
@@ -17,17 +17,17 @@ run "demo" {
   }
   assert {
     condition     = !aws_db_instance.db.publicly_accessible && aws_db_instance.db.storage_encrypted && !aws_db_instance.db.multi_az && aws_db_instance.db.manage_master_user_password
-    error_message = "La base de démonstration doit être privée, chiffrée et gérée par RDS."
+    error_message = "La base de développement doit être privée, chiffrée et gérée par RDS."
   }
   assert {
     condition     = aws_lb.service["api"].internal && !aws_lb.service["web"].internal && aws_vpc_security_group_ingress_rule.client.cidr_ipv4 == var.client_cidr && aws_vpc_security_group_ingress_rule.link["db"].from_port == 5432
     error_message = "Vérifier les points d’entrée."
   }
 }
-run "ha" {
+run "prod" {
   command = plan
   variables {
-    profile_name    = "ha"
+    profile_name    = "prod"
     certificate_arn = "arn:aws:acm:eu-west-3:123456789012:certificate/12345678-1234-1234-1234-123456789012"
   }
   assert {
@@ -45,7 +45,7 @@ run "reject_public_access" {
 run "reject_plaintext_ha" {
   command = plan
   variables {
-    profile_name = "ha"
+    profile_name = "prod"
   }
   expect_failures = [aws_lb_listener.service]
 }

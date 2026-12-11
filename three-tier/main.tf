@@ -15,7 +15,7 @@ variable "profile_name" {
   default = "dev"
   validation {
     condition     = contains(["dev", "prod"], var.profile_name)
-    error_message = "Choisir demo ou ha."
+    error_message = "Choisir dev ou prod."
   }
 }
 variable "client_cidr" {
@@ -36,7 +36,7 @@ variable "alarm_email" {
   default = null
 }
 locals {
-  ha   = var.profile_name == "prod"
+  prod = var.profile_name == "prod"
   name = "stock-${var.profile_name}"
   tls  = var.certificate_arn != null
   size = local.prod ? 2 : 1

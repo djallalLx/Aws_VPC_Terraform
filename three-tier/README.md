@@ -13,9 +13,9 @@ La région par défaut est Paris `eu-west-3`. Les fichiers d’exemple utilisent
 
 ## Choisir le profil
 
-`demo` crée six sous-réseaux sur deux zones, deux load balancers, deux groupes Auto Scaling avec une instance chacun, une NAT Gateway et PostgreSQL chiffré en zone unique.
+`dev` crée six sous-réseaux sur deux zones, deux load balancers, deux groupes Auto Scaling avec une instance chacun, une NAT Gateway et PostgreSQL chiffré en zone unique.
 
-`ha` demande deux instances minimum par couche, une NAT Gateway par zone, une base PostgreSQL Multi-AZ, sept jours de sauvegarde et un certificat HTTPS.
+`prod` demande deux instances minimum par couche, une NAT Gateway par zone, une base PostgreSQL Multi-AZ, sept jours de sauvegarde et un certificat HTTPS.
 
 Les deux profils ont des coûts même si personne n’utilise le site. Une NAT Gateway, un ALB et RDS sont généralement les principaux coûts fixes. Vérifie le calculateur AWS dans ta région et crée une alerte de budget avant de continuer.
 
@@ -28,7 +28,7 @@ terraform init
 terraform fmt -check -recursive
 terraform validate
 terraform test
-terraform plan -var-file=demo.tfvars -out=site.plan
+terraform plan -var-file=dev.tfvars -out=site.plan
 terraform show site.plan
 ```
 
@@ -41,7 +41,7 @@ terraform apply site.plan
 terraform output -raw alb_dns
 ```
 
-Le DNS renvoyé correspond au load balancer public. L’application initialise son schéma PostgreSQL au démarrage. Pour le profil `ha`, utilise `ha.tfvars` et un certificat ACM dans la même région.
+Le DNS renvoyé correspond au load balancer public. L’application initialise son schéma PostgreSQL au démarrage. Pour le profil `prod`, utilise `prod.tfvars` et un certificat ACM dans la même région.
 
 Pour recevoir les alarmes de capacité par courriel, renseigne `alarm_email` et confirme l’abonnement SNS reçu.
 
@@ -58,12 +58,12 @@ Le déploiement des paquets et l’accès à Secrets Manager exigent une sortie 
 Examiner les ressources avant destruction :
 
 ```sh
-terraform plan -destroy -var-file=demo.tfvars -out=destroy.plan
+terraform plan -destroy -var-file=dev.tfvars -out=destroy.plan
 terraform show destroy.plan
 terraform apply destroy.plan
 ```
 
-Pour `ha`, utilise `ha.tfvars`. La protection contre suppression de la base doit être désactivée explicitement et une décision doit être prise pour l’instantané final. Sauvegarde les données avant toute destruction. L’état local Terraform contient des informations d’infrastructure et ne doit pas être publié.
+Pour `prod`, utilise `prod.tfvars`. La protection contre suppression de la base doit être désactivée explicitement et une décision doit être prise pour l’instantané final. Sauvegarde les données avant toute destruction. L’état local Terraform contient des informations d’infrastructure et ne doit pas être publié.
 
 ## Vérification automatisée
 

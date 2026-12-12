@@ -1,110 +1,61 @@
-terraform {
-  required_version = ">= 1.9, < 2.0"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.100"
-    }
-  }
+module "network" {
+  source    = "./modules/network"
+  name      = local.name
+  vpc_cidr  = var.vpc_cidr
+  nat_count = local.nat_count
 }
 
-variable "region" {
-  default = "eu-west-3"
+module "security" {
+  source      = "./modules/security"
+  name        = local.name
+  vpc_id      = module.network.vpc_id
+  client_cidr = var.client_cidr
+  tls         = local.tls
 }
-variable "profile_name" {
-  default = "dev"
-  validation {
-    condition     = contains(["dev", "prod"], var.profile_name)
-    error_message = "Choisir dev ou prod."
-  }
+
+module "database" {
+  source            = "./modules/database"
+  name              = local.name
+  prod              = local.prod
+  subnet_ids        = module.network.subnet_ids.data
+  security_group_id = module.security.group_ids["db"]
+  engine_version    = var.db_engine_version
+  instance_class    = coalesce(var.db_instance_class, local.prod ? "db.t4g.small" : "db.t4g.micro")
+  allocated_storage = var.db_allocated_storage
 }
-variable "client_cidr" {
-  type        = string
-  description = "Réseau IPv4 autorisé à accéder au tableau."
-  validation {
-    condition     = can(cidrnetmask(var.client_cidr)) && !endswith(var.client_cidr, "/0")
-    error_message = "Indiquer un réseau IPv4 restreint, par exemple votre IP/32."
-  }
+
+module "iam" {
+  source        = "./modules/iam"
+  name          = local.name
+  db_secret_arn = module.database.secret_arn
 }
-variable "certificate_arn" {
-  type     = string
-  default  = null
-  nullable = true
+
+module "compute" {
+  source             = "./modules/compute"
+  name               = local.name
+  prod               = local.prod
+  region             = var.region
+  vpc_id             = module.network.vpc_id
+  subnet_ids         = module.network.subnet_ids
+  security_group_ids = module.security.group_ids
+  instance_profiles  = module.iam.instance_profiles
+  certificate_arn    = var.certificate_arn
+  db_address         = module.database.address
+  db_secret_arn      = module.database.secret_arn
+  app_dir            = "${path.module}/app"
+  boot_dir           = "${path.module}/boot"
+  instance_type      = var.instance_type
+  volume_size        = var.instance_volume_size
+  min_capacity       = local.min_capacity
+  max_capacity       = local.max_capacity
+  cpu_target         = var.cpu_target
 }
-variable "alarm_email" {
-  type    = string
-  default = null
-}
-locals {
-  prod = var.profile_name == "prod"
-  name = "stock-${var.profile_name}"
-  tls  = var.certificate_arn != null
-  size = local.prod ? 2 : 1
-}
-provider "aws" {
-  region = var.region
-  default_tags {
-    tags = { Project = "Atelier", Environment = var.profile_name, ManagedBy = "Terraform" }
-  }
-}
-data "aws_availability_zones" "available" {
-  state = "available"
-}
-data "aws_ssm_parameter" "ami" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
-}
-module "vpc" {
-  source   = "../modules/vpc"
-  vpc_cidr = "10.42.0.0/16"
-  vpc_name = local.name
-}
-locals {
-  zones = slice(data.aws_availability_zones.available.names, 0, 2)
-  subnets = merge([for i, tier in ["public", "compute", "data"] : {
-    for z, az in local.zones : "${tier}-${z}" => { tier = tier, az = az, index = i * 10 + z, zone = z }
-  }]...)
-  ids = { for tier in ["public", "compute", "data"] : tier => [for z in range(2) : aws_subnet.net["${tier}-${z}"].id] }
-}
-resource "aws_subnet" "net" {
-  for_each          = local.subnets
-  vpc_id            = module.vpc.vpc_id
-  availability_zone = each.value.az
-  cidr_block        = cidrsubnet("10.42.0.0/16", 8, each.value.index)
-  tags              = { Name = "${local.name}-${each.key}" }
-}
-resource "aws_internet_gateway" "igw" {
-  vpc_id = module.vpc.vpc_id
-}
-resource "aws_eip" "nat" {
-  count  = local.size
-  domain = "vpc"
-}
-resource "aws_nat_gateway" "out" {
-  count         = local.size
-  subnet_id     = local.ids.public[count.index]
-  allocation_id = aws_eip.nat[count.index].id
-  depends_on    = [aws_internet_gateway.igw]
-}
-resource "aws_route_table" "public" {
-  vpc_id = module.vpc.vpc_id
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.igw.id
-  }
-}
-resource "aws_route_table" "compute" {
-  count  = local.size
-  vpc_id = module.vpc.vpc_id
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.out[count.index].id
-  }
-}
-resource "aws_route_table" "data" {
-  vpc_id = module.vpc.vpc_id
-}
-resource "aws_route_table_association" "net" {
-  for_each       = local.subnets
-  subnet_id      = aws_subnet.net[each.key].id
-  route_table_id = each.value.tier == "public" ? aws_route_table.public.id : (each.value.tier == "data" ? aws_route_table.data.id : aws_route_table.compute[each.value.zone % local.size].id)
+
+module "monitoring" {
+  source          = "./modules/monitoring"
+  name            = local.name
+  alarm_email     = var.alarm_email
+  min_capacity    = local.min_capacity
+  lb_suffixes     = module.compute.lb_suffixes
+  target_suffixes = module.compute.target_suffixes
 }

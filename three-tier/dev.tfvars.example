@@ -1,3 +1,15 @@
 profile_name = "dev"
 # Remplacer par votre adresse IPv4 publique suivie de /32.
-client_cidr = "192.0.2.10/32"
+client_cidr  = "192.0.2.10/32"
+
+# Paramètres facultatifs :
+# region               = "eu-west-3"
+# project_name         = "stock"
+# vpc_cidr             = "10.42.0.0/16"
+# instance_type        = "t3.micro"
+# instance_volume_size = 12
+# db_instance_class    = "db.t4g.micro"
+# db_engine_version    = "16"
+# db_allocated_storage = 20
+# cpu_target           = 55
+# extra_tags           = { Owner = "example-team" }

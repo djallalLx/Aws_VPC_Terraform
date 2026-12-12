@@ -8,3 +8,8 @@
 __pycache__/
 .venv/
 crash.log
+
+*.plan
+*.backend.hcl
+.terraform.tfstate.lock.info
+*.tfstate.backup

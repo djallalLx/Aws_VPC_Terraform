@@ -1,0 +1,5 @@
+# Optionnel : copier vers backend.tf après création d'un bucket S3 dédié.
+# Terraform >= 1.10 requis pour le verrouillage natif S3.
+terraform {
+  backend "s3" {}
+}

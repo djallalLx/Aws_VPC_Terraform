@@ -2,7 +2,7 @@
 
 Application de gestion des articles, des quantités et de l’historique des mouvements. Nginx sert l’interface, FastAPI fournit l’API métier et PostgreSQL enregistre les données.
 
-La configuration Terraform se trouve dans [three-tier](three-tier/). Elle assemble six modules locaux et autonomes : network, security, database, iam, compute et monitoring. L’état Terraform de cette application est distinct du prototype historique à la racine du dépôt.
+La configuration Terraform se trouve dans [three-tier](three-tier/). Elle assemble six modules locaux et autonomes : network, security, database, iam, compute et monitoring. L’état Terraform de cette application est distinct de celui du prototype VPC conservé sur `main`.
 
 ## Fonctions
 

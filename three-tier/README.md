@@ -22,7 +22,7 @@ La région par défaut est Paris `eu-west-3`. Les fichiers d’exemple utilisent
 | [compute](modules/compute/README.md) | ALB, EC2, ASG, bootstrap |
 | [monitoring](modules/monitoring/README.md) | CloudWatch et SNS |
 
-Chaque module contient `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf` et un README. Le provider AWS est configuré dans le module racine. Les modules communiquent uniquement via leurs entrées et sorties. Le module network ne dépend plus des modules historiques à la racine du dépôt.
+Chaque module contient `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf` et un README. Le provider AWS est configuré dans le module racine. Les modules communiquent uniquement via leurs entrées et sorties. Le module `network` est autonome.
 
 Pour adapter le projet, modifier uniquement un fichier tfvars : région, nom, CIDR VPC, type EC2, taille EBS, classe et stockage RDS, version PostgreSQL, tags, cible CPU et paramètres d'accès. Les valeurs par défaut préservent les capacités historiques dev/prod. Le CIDR du VPC doit avoir un masque /16 à /19. Choisir une classe EC2 x86_64 et des classes RDS disponibles dans la région.
 

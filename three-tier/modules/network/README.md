@@ -1,6 +1,6 @@
 # Module network
 
-Module autonome : VPC, six sous-réseaux sur deux AZ, IGW, NAT et routes. Les sous-réseaux de données sont isolés d'Internet. Aucun module historique requis.
+Ce module utilise `terraform-aws-modules/vpc/aws` version 5.21.0 du Terraform Registry pour créer le VPC, six sous-réseaux sur deux AZ, une IGW, des NAT et des routes. Les sous-réseaux de données sont isolés d'Internet. Le passage depuis l'ancien module réseau exige une migration du state et une vérification du plan avant toute application.
 
 ## Entrées
 

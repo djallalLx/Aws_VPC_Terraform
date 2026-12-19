@@ -12,7 +12,7 @@ variables {
 run "dev" {
   command = plan
   assert {
-    condition     = module.network.subnet_count == 6 && module.network.nat_count == 1
+    condition     = module.network.subnet_count == 6 && module.network.nat_count == 1 && module.network.database_routes_isolated
     error_message = "Le profil dev exige six sous-réseaux et une NAT."
   }
   assert {
@@ -31,7 +31,7 @@ run "prod" {
     certificate_arn = "arn:aws:acm:eu-west-3:123456789012:certificate/12345678-1234-1234-1234-123456789012"
   }
   assert {
-    condition     = module.network.nat_count == 2 && module.database.multi_az && module.database.deletion_protection && alltrue([for capacity in module.compute.min_capacities : capacity == 2]) && module.compute.protocols["web"] == "HTTPS"
+    condition     = module.network.nat_count == 2 && module.network.database_routes_isolated && module.database.multi_az && module.database.deletion_protection && alltrue([for capacity in module.compute.min_capacities : capacity == 2]) && module.compute.protocols["web"] == "HTTPS"
     error_message = "Vérifier la redondance et TLS."
   }
 }

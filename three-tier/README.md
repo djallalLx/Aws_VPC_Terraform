@@ -1,6 +1,6 @@
 # Déployer le gestionnaire de stock sur AWS
 
-Le dossier décrit une véritable application trois tiers, son API, sa base de données et son infrastructure AWS. L'infrastructure est assemblée à partir de six modules autonomes dans ce dossier. Terraform n’a encore rien déployé. Les ressources ci-dessous sont facturées par AWS.
+Le dossier décrit une véritable application trois tiers, son API, sa base de données et son infrastructure AWS. L'infrastructure est assemblée à partir de six modules dans ce dossier. Le module réseau utilise `terraform-aws-modules/vpc/aws` version 5.21.0 depuis le Terraform Registry. Terraform n’a encore rien déployé. Les ressources ci-dessous sont facturées par AWS.
 
 ## Prérequis
 
@@ -22,7 +22,7 @@ La région par défaut est Paris `eu-west-3`. Les fichiers d’exemple utilisent
 | [compute](modules/compute/README.md) | ALB, EC2, ASG, bootstrap |
 | [monitoring](modules/monitoring/README.md) | CloudWatch et SNS |
 
-Chaque module contient `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf` et un README. Le provider AWS est configuré dans le module racine. Les modules communiquent uniquement via leurs entrées et sorties. Le module `network` est autonome.
+Chaque module contient `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf` et un README. Le provider AWS est configuré dans le module racine. Les modules communiquent uniquement via leurs entrées et sorties. Le module `network` télécharge le module VPC du Terraform Registry pendant `terraform init`.
 
 Pour adapter le projet, modifier uniquement un fichier tfvars : région, nom, CIDR VPC, type EC2, taille EBS, classe et stockage RDS, version PostgreSQL, tags, cible CPU et paramètres d'accès. Les valeurs par défaut préservent les capacités historiques dev/prod. Le CIDR du VPC doit avoir un masque /16 à /19. Choisir une classe EC2 x86_64 et des classes RDS disponibles dans la région.
 
@@ -51,7 +51,7 @@ terraform init -backend-config=dev.backend.hcl
 
 Utiliser un autre répertoire de travail et `prod.backend.hcl` pour PROD. Pour plusieurs installations, choisir une clé distincte pour chaque projet/environnement. Si un state local existe déjà, sauvegarder ce state de manière sécurisée puis employer `terraform init -migrate-state -backend-config=dev.backend.hcl` en vérifiant le bucket et la clé. Ne pas utiliser -reconfigure pour migrer les données.
 
-Ne jamais publier les states, les plans enregistrés ou les fichiers de credentials. Le fichier `moved.tf` conserve les correspondances entre les anciennes adresses et les nouveaux modules. En cas de migration d'une infrastructure déjà déployée, conserver les mêmes variables et vérifier le plan ; aucun remplacement inattendu ne doit être accepté. Les tags par défaut peuvent changer.
+Ne jamais publier les states, les plans enregistrés ou les fichiers de credentials. Le fichier `moved.tf` conserve les correspondances historiques pour les autres modules. Le passage au module VPC Registry modifie les adresses des ressources réseau et nécessite une migration de state spécifique. Ne pas appliquer cette version sur une infrastructure existante sans sauvegarder le state, préparer sa migration et examiner attentivement le plan. Des remplacements de ressources réseau sont possibles. En cas de migration d'une infrastructure déjà déployée, conserver les mêmes variables et vérifier le plan ; aucun remplacement inattendu ne doit être accepté. Les tags par défaut peuvent changer.
 
 ## Préparer puis examiner le plan
 
